@@ -1,0 +1,21 @@
+name: Output Node
+
+on:
+  repository_dispatch:
+
+jobs:
+  output:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Finalize event
+        run: |
+          echo '${{ toJson(github.event.client_payload) }}' > event.json
+
+          jq '. + {final:true}' event.json > final.json
+
+      - name: Store artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-event
+          path: final.json
